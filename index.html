@@ -5,14 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>わたしの自己紹介</title>
 
-<!--
-  ===== 全項目入りサンプル =====
-  構成: トップ / わたしについて / 好きなもの / スキル / 作品 / 勉強中 / お知らせ / Q&A / つながる
-  「★書き換える」の場所を自分の内容に変えてください。
-  いらない項目は、<section> から </section> までと、目次(<nav>)の1行を消せばOKです。
--->
-
 <style>
+  img {
+  max-width: 100%;   /* 枠(画面)の幅より大きくしない */
+  height: auto;      /* 縦横比を保ったまま縮める */
+}
 /* ---------- 色(ライト/ダークで切り替わる) ---------- */
 :root {
   --bg: #eaf4ff;
@@ -136,10 +133,12 @@ details[open] p { animation: drop 0.4s ease-out; }
 footer { text-align: center; padding: 2rem; opacity: 0.7; }
 
 /* 動きが苦手な人向けの設定 */
-@media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; }
-  h1 .char, .reveal { opacity: 1; transform: none; }
-  .bar i { width: var(--lv); }
+@media (min-width: 900px) {
+  section {
+    max-width: 1000px;     /* これ以上は広げない */
+    margin: 0 auto;        /* 左右の余白を自動で均等にして、中央に寄せる */
+    padding: 14vh 40px 8vh;
+  }
 }
 </style>
 </head>
@@ -198,18 +197,82 @@ footer { text-align: center; padding: 2rem; opacity: 0.7; }
   <div class="skill reveal" style="--lv: 15%"><p>ゲームの腕前</p><div class="bar"><i></i></div></div>
   <div class="skill reveal" style="--lv: 205%"><p>nautilusとの友好度</p><div class="bar"><i></i></div></div>
 </section>
+<script> 
+  // ★ここにアカウントを足していく(1行が1アカウント)
+const accounts = [
+  { name: "アカウント名1", user: "ユーザー名1", img: "images/account1.jpg", note: "ひとこと" },
+  { name: "アカウント名2", user: "ユーザー名2", img: "images/account2.jpg", note: "ひとこと" },
+  { name: "アカウント名3", user: "ユーザー名3", img: "images/account3.jpg", note: "ひとこと" },
+];
 
+const list = document.getElementById("account-list");
+
+accounts.forEach((a) => {
+  const card = document.createElement("a");
+  card.className = "card";
+  card.href = "https://x.com/" + a.user;
+  card.target = "_blank";
+  card.rel = "noopener";
+
+  const thumb = document.createElement("div");
+  thumb.className = "thumb";
+  const img = document.createElement("img");
+  img.src = a.img;
+  img.alt = a.name + "のXアカウント";
+  thumb.appendChild(img);
+
+  const title = document.createElement("h3");
+  title.textContent = a.name;
+  const note = document.createElement("p");
+  note.textContent = a.note;
+
+  card.append(thumb, title, note);
+  list.appendChild(card);
+});
+</script>
 <!-- ===== 作品 ===== -->
 <section id="works">
-  <h2 class="reveal">現在所有しているXアカウント</h2>
-  <div class="cards reveal">                      <!-- ★ .card をコピーして増減。絵文字は <img> に変えられる -->
-    <div class="thumb"><img src="images/hikarin_mania.jpg" alt="ヒカリマニア"></div>
-    <div class="thumb"><img src="images/wado.jpg" alt="wadooo"></div>
-    <div class="thumb"><img src="images/otogi.jpg" alt="天神山オトギ"></div>
-    <div class="thumb"><img src="images/no.jpg" alt="???"></div>
-    <div class="thumb"><img src="images/mao.jpg" alt="???"></div>
-  </div>
+  <h2 class="reveal">作品</h2>
+  <div class="cards" id="account-list"></div>
 </section>
+<script>
+// ★ここにアカウントを足していく(1行が1アカウント)
+const accounts = [
+  { name: "wadooo", user: "ユーザー名1", img: "images/account1.jpg", note: "ひとこと" },
+  { name: "ヒカリ＿マニア", user: "ユーザー名2", img: "images/account2.jpg", note: "ひとこと" },
+  { name: "天神山オトギ, user: "ユーザー名3", img: "images/account3.jpg", note: "ひとこと" },
+  { name: "???, user: "ユーザー名4", img: "images/account4.jpg", note: "ひとこと" },
+  { name: "???2, user: "ユーザー名5", img: "images/account5.jpg", note: "ひとこと" },
+  { name: "真央ちゃん, user: "ユーザー名6", img: "images/account6.jpg", note: "ひとこと" },
+  { name: "伝説のノーチラス, user: "ユーザー名7", img: "images/account7.jpg", note: "ひとこと" },
+  { name: "月雪ミヤコ, user: "ユーザー名8", img: "images/account8.jpg", note: "ひとこと" },
+];
+
+const list = document.getElementById("account-list");
+
+accounts.forEach((a) => {
+  const card = document.createElement("a");
+  card.className = "card";
+  card.href = "https://x.com/" + a.user;
+  card.target = "_blank";
+  card.rel = "noopener";
+
+  const thumb = document.createElement("div");
+  thumb.className = "thumb";
+  const img = document.createElement("img");
+  img.src = a.img;
+  img.alt = a.name + "のXアカウント";
+  thumb.appendChild(img);
+
+  const title = document.createElement("h3");
+  title.textContent = a.name;
+  const note = document.createElement("p");
+  note.textContent = a.note;
+
+  card.append(thumb, title, note);
+  list.appendChild(card);
+});
+</script>
 
 <!-- ===== 勉強中 ===== -->
 <section id="learning">
@@ -221,12 +284,13 @@ footer { text-align: center; padding: 2rem; opacity: 0.7; }
   </ul>
 </section>
 
-<!-- ===== お知らせ ===== -->
+<!-- ===== お知らせ・アップデート情報 ===== -->
 <section id="news">
-  <h2 class="reveal">お知らせ</h2>
+  <h2 class="reveal">お知らせ・アップデート情報</h2>
   <ul class="timeline reveal">                    <!-- ★ -->
     <li><time>10/27</time>ホームページを作り始めました</li>
     <li><time>10/28</time>目次とダークモードを追加しました。プロフィールとXアカウントの追加をしました。</li>
+    <li><time>11/11</time>パソコン用とスマホ用それぞれのデザインを整えました。Xアカウントに飛べるための準備をしました。</li>
   </ul>
 </section>
 
@@ -244,7 +308,7 @@ footer { text-align: center; padding: 2rem; opacity: 0.7; }
 <section id="contact">
   <h2 class="reveal">お問い合わせ</h2>
   <div class="links reveal">                      <!-- ★ href にURLを入れる -->
-    <a href="mailto:example@example.com">メール</a>
+    <a href="yaffffo18@gmail.com">メール</a>
   </div>
 </section>
 
@@ -252,11 +316,11 @@ footer { text-align: center; padding: 2rem; opacity: 0.7; }
   <h2 class="reveal">???</h2>
   <div class="links reveal">                      <!-- ★ href にURLを入れる -->
     <details><summary>このサイトの真実を開く</summary>実はこのサイトは97％ほどをclaudeAIが作成しており、ヒカリは自分の情報を入力しているだけです。
-    <a href="index.html">最初に自力で頑張ったサイトへ飛ぶ</a></p></details>
+    <a href="old.html">最初に自力で頑張ったサイトへ飛ぶ</a></p></details>
   </div>
 </section>
 
-<footer>&copy; 2026 ヒカリさんのヒカリさんによる自己紹介</footer>
+<footer>&copy; 2026 ヒカリさんのヒカリさんによる自己紹介.Ver1.1</footer>
 
 <script>
 /* ---------- ★書き換える: 名前 と タイピングの言葉 ---------- */
