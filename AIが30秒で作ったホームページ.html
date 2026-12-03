@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>わたしの自己紹介</title>
+
+<style>
+  img {
+  max-width: 100%;   /* 枠(画面)の幅より大きくしない */
+  height: auto;      /* 縦横比を保ったまま縮める */
+}
+/* ---------- 色(ライト/ダークで切り替わる) ---------- */
+:root {
+  --bg: #eaf4ff;
+  --card: #ffffff;
+  --text: #14213d;
+  --accent: #ff5d5d;
+  --sun: #ffd23f;
+}
+:root[data-theme="dark"] {
+  --bg: #14213d;
+  --card: #1f2f52;
+  --text: #eaf4ff;
+}
+
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }               /* 目次ジャンプをなめらかに */
+body {
+  background: var(--bg); color: var(--text);
+  font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+  line-height: 1.8; overflow-x: hidden;
+  transition: background 0.4s, color 0.4s;
+}
+section { padding: 14vh 8vw 8vh; scroll-margin-top: 40px; position: relative; }
+p { max-width: 38em; }
+
+/* ---------- 目次(画面の上に固定) ---------- */
+nav {
+  position: fixed; top: 0; left: 0; width: 100%; z-index: 20;
+  display: flex; gap: 6px; align-items: center; padding: 10px 16px;
+  background: var(--bg); overflow-x: auto;      /* 項目が多い時は横にスクロール */
+  box-shadow: 0 2px 0 rgba(0,0,0,0.08);
+}
+nav a {
+  color: var(--text); text-decoration: none; white-space: nowrap;
+  padding: 6px 12px; border-radius: 999px; transition: transform 0.2s, background 0.2s;
+}
+nav a:hover { transform: translateY(-3px); }
+nav a.active { background: var(--sun); color: #14213d; }   /* 今見ている場所 */
+#theme-toggle {
+  margin-left: auto; cursor: pointer; border: 2px solid var(--text); background: var(--card);
+  color: var(--text); border-radius: 999px; padding: 4px 14px; font: inherit; white-space: nowrap;
+}
+
+/* ---------- 見出し ---------- */
+h2 {
+  font-size: clamp(1.8rem, 5vw, 2.8rem); margin-bottom: 1.5rem; display: inline-block;
+  background: linear-gradient(transparent 60%, var(--sun) 60%);
+}
+h2, .reveal { /* スクロールで現れる準備(最初は透明で少し下) */ }
+.reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s, transform 0.8s; }
+.reveal.show { opacity: 1; transform: none; }
+
+/* ---------- トップ ---------- */
+#top { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
+#top > * { position: relative; z-index: 1; }
+.avatar {                     /* ★画像にする時は、この div を <img src="images/me.jpg" alt=""> に変える */
+  width: 140px; height: 140px; border-radius: 50%; background: var(--sun);
+  display: grid; place-items: center; font-size: 4rem; margin-bottom: 1rem;
+  animation: bob 3s ease-in-out infinite alternate;
+}
+@keyframes bob { to { transform: translateY(-14px) rotate(6deg); } }
+h1 { font-size: clamp(2.8rem, 11vw, 7rem); line-height: 1.1; }
+@keyframes pop {
+  0% { transform: translateY(60px) scale(0.6); opacity: 0; }
+  70% { transform: translateY(-12px) scale(1.1); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+h1 .char { display: inline-block; opacity: 0; animation: pop 0.7s cubic-bezier(.3,1.4,.5,1) forwards; }
+.typing { font-size: clamp(1.1rem, 3vw, 1.6rem); margin-top: 1rem; min-height: 2.6em; }
+.cursor { display: inline-block; width: 2px; height: 1em; background: var(--text);
+          margin-left: 3px; vertical-align: -0.1em; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* 背景の浮かぶ図形 */
+.shape { position: absolute; z-index: 0; animation: float 4s ease-in-out infinite alternate; }
+.circle { width: 110px; height: 110px; border-radius: 50%; background: var(--sun); top: 14%; right: 10%; }
+.square { width: 70px; height: 70px; background: var(--accent); bottom: 16%; right: 24%; animation-duration: 5.5s; }
+@keyframes float { to { transform: translateY(-40px) rotate(25deg); } }
+
+/* ---------- 好きなもの(タグ) ---------- */
+.tags { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+.tag { padding: 0.5rem 1.2rem; border: 2px solid var(--text); border-radius: 999px; background: var(--card);
+       transition: transform 0.25s, background 0.25s; }
+.tag:hover { transform: rotate(-6deg) scale(1.15); background: var(--sun); color: #14213d; }
+
+/* ---------- スキル(バーが伸びる) ---------- */
+.skill { max-width: 32em; margin-bottom: 1.2rem; }
+.bar { height: 14px; background: var(--card); border: 2px solid var(--text); border-radius: 999px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 1.2s ease-out; }
+.show .bar i { width: var(--lv); }               /* 現れたら --lv の長さまで伸びる */
+
+/* ---------- 作品(カード) ---------- */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.2rem; }
+.card { background: var(--card); border: 2px solid var(--text); border-radius: 16px; padding: 1.2rem;
+        transition: transform 0.25s, box-shadow 0.25s; }
+.card:hover { transform: translateY(-8px) rotate(-1deg); box-shadow: 0 10px 0 var(--accent); }
+.card .thumb { height: 110px; border-radius: 10px; background: var(--sun); margin-bottom: 0.8rem;
+               display: grid; place-items: center; font-size: 2.4rem; }
+
+/* ---------- 勉強中・お知らせ ---------- */
+.timeline { list-style: none; padding: 0; border-left: 4px solid var(--accent); }
+.timeline li { padding: 0 0 1.2rem 1.2rem; position: relative; }
+.timeline li::before { content: ""; position: absolute; left: -11px; top: 0.5em; width: 14px; height: 14px;
+                       border-radius: 50%; background: var(--sun); border: 2px solid var(--text); }
+.timeline time { font-weight: bold; margin-right: 0.8rem; }
+
+/* ---------- Q&A(クリックで開く) ---------- */
+details { max-width: 38em; background: var(--card); border: 2px solid var(--text); border-radius: 12px;
+          padding: 0.8rem 1.2rem; margin-bottom: 0.8rem; }
+summary { cursor: pointer; font-weight: bold; }
+details[open] p { animation: drop 0.4s ease-out; }
+@keyframes drop { from { opacity: 0; transform: translateY(-10px); } }
+
+/* ---------- リンクボタン ---------- */
+.links { display: flex; flex-wrap: wrap; gap: 1rem; }
+.links a { color: #14213d; text-decoration: none; padding: 0.8rem 1.6rem; background: var(--accent);
+           border-radius: 12px; font-weight: bold; box-shadow: 0 6px 0 var(--text);
+           transition: transform 0.15s, box-shadow 0.15s; }
+.links a:hover { transform: translateY(3px); box-shadow: 0 3px 0 var(--text); }
+.links a:active { transform: translateY(6px); box-shadow: 0 0 0 var(--text); }
+footer { text-align: center; padding: 2rem; opacity: 0.7; }
+
+/* 動きが苦手な人向けの設定 */
+@media (min-width: 900px) {
+  section {
+    max-width: 1000px;     /* これ以上は広げない */
+    margin: 0 auto;        /* 左右の余白を自動で均等にして、中央に寄せる */
+    padding: 14vh 40px 8vh;
+  }
+}
+/* ---------- 読み込み画面 ---------- */
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: #14213d;
+  color: #fff;
+  transition: opacity 0.6s, visibility 0.6s;
+}
+#loader.done { opacity: 0; visibility: hidden; }   /* 終わったら、ふわっと消す */
+html.no-loader #loader { display: none; }          /* 2回目以降は、最初から出さない */
+html.loading { overflow: hidden; }                 /* 読み込み中は、スクロールさせない */
+
+.ld-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+
+/* 白い3つの点 */
+.ld-dots { display: flex; gap: 14px; height: 44px; align-items: flex-end; }
+.ld-dots span {
+  width: 14px; height: 14px; border-radius: 50%; background: #fff;
+  animation: ld-bounce 0.6s ease-in-out infinite alternate;
+}
+.ld-dots span:nth-child(2) { animation-delay: -0.6s; }   /* 真ん中だけ逆のタイミング → 交互になる */
+@keyframes ld-bounce { to { transform: translateY(-26px); } }
+
+/* バーとパーセント */
+.ld-bar {
+  width: min(280px, 70vw);
+  height: 10px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.ld-bar i { display: block; height: 100%; width: 0; background: #fff; }
+#ld-percent {
+  font-weight: bold;
+  letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;   /* 数字の幅をそろえる */
+}
+/* ---------- 同意画面 ---------- */
+html.locked { overflow: hidden; }                 /* 同意するまで、スクロールさせない */
+html.consented #consent { display: none; }        /* 同意済みなら、最初から出さない */
+
+#consent {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;                                  /* 読み込み画面(9999)のすぐ下 */
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(20, 33, 61, 0.94);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s, visibility 0.5s;
+}
+#consent.show { opacity: 1; visibility: visible; }
+
+.consent-box {
+  width: min(480px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;                               /* 文章が長い時は、中だけスクロール */
+  background: #fff;
+  color: #14213d;
+  border-radius: 16px;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.consent-box h2 {                                 /* サイトの見出し設定を打ち消す */
+  background: none;
+  display: block;
+  margin: 0;
+  font-size: 1.4rem;
+}
+.consent-text { font-size: 0.95rem; line-height: 1.7; }
+.consent-check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-weight: bold; }
+.consent-check input { width: 20px; height: 20px; flex-shrink: 0; margin-top: 3px; }
+
+#consent-btn {
+  border: 0;
+  border-radius: 12px;
+  padding: 14px;
+  font: inherit;
+  font-weight: bold;
+  background: #ff5d5d;
+  color: #14213d;
+  cursor: pointer;
+  transition: transform 0.15s, opacity 0.2s;
+}
+#consent-btn:hover:not(:disabled) { transform: translateY(-2px); }
+#consent-btn:disabled { opacity: 0.35; cursor: not-allowed; }   /* チェック前は押せない */
+</style>
+<script>
+  // 前に見たことがあるかを調べて、印をつける
+  try {
+    if (localStorage.getItem("loader-seen-v1")) {
+      document.documentElement.classList.add("no-loader");   // 2回目以降
+    } else {
+      document.documentElement.classList.add("loading");     // 初回
+    }
+  } catch (e) {
+    document.documentElement.classList.add("loading");
+  }
+  <script>
+  // 同意済みかを調べて、印をつける
+  try {
+    if (localStorage.getItem("consent-v1")) {
+      document.documentElement.classList.add("consented");   // 同意済み
+    } else {
+      document.documentElement.classList.add("locked");      // まだ → スクロールを止める
+    }
+  } catch (e) {
+    document.documentElement.classList.add("locked");
+  }
+</script>
+</script>
+</head>
+<body>
+<div id="loader">
+  <div class="ld-inner">
+    <div class="ld-dots"><span></span><span></span><span></span></div>
+    <div class="ld-bar"><i id="ld-fill"></i></div>
+    <p id="ld-percent">0%</p>
+  </div>
+</div>
+  <div id="consent" role="dialog" aria-modal="true" aria-labelledby="consent-title">
+  <div class="consent-box">
+    <h2 id="consent-title">ご利用前にお読みください</h2>
+    <div class="consent-text">
+      <!-- ★書き換える: 同意してほしい内容 -->
+      <p>このサイトは、個人が作った自己紹介ページです。掲載している文章や画像を、無断で転載しないでください。</p>
+    </div>
+    <label class="consent-check">
+      <input type="checkbox" id="consent-check">
+      <span>上記の内容を確認し、同意します</span>
+    </label>
+    <button id="consent-btn" disabled>サイトに入る</button>
+  </div>
+</div>
+</div>
+<!-- ===== 目次 ===== href="#名前" と、下の id="名前" が対応しています -->
+<nav>
+  <a href="#top">トップ</a>
+  <a href="#about">わたしについて</a>
+  <a href="#likes">好きなもの</a>
+  <a href="#skills">スキル</a>
+  <a href="#works">作品</a>
+  <a href="#learning">勉強中</a>
+  <a href="#news">お知らせ</a>
+  <a href="#qa">Q&amp;A</a>
+  <a href="#contact">つながる</a>
+  <a href="#???">???</a>
+  <button id="theme-toggle" aria-label="表示モードの切り替え">ダーク</button>
+</nav>
+
+<!-- ===== トップ ===== -->
+<section id="top">
+  <div class="shape circle"></div>
+  <div class="shape square"></div>
+  <img class="avatar" src="images/hikarin_mania.jpg" alt="ヒカリの写真">
+  <h1 id="name">はじめまして</h1>   <!-- ★名前(JSの NAME も同じに) -->
+  <p class="typing"><span id="typed"></span><span class="cursor"></span></p>
+</section>
+
+<!-- ===== わたしについて ===== -->
+<section id="about">
+  <h2 class="reveal">わたしについて</h2>
+  <!-- ★書き換える -->
+  <p class="reveal">現在はとある高校の工業科に所属しています。電気をメインに勉強していますが、リスクヘッジのために情報系の勉強もしとかないといけないと思ったのでこのサイトを作っている次第です。（中学の友人が自分でホームページを作って公開して自分も作りたいと思ったのは内緒）</p>
+</section>
+
+<!-- ===== 好きなもの ===== -->
+<section id="likes">
+  <h2 class="reveal">好きなもの</h2>
+  <div class="tags reveal">                       <!-- ★<span class="tag"> をコピーして増減 -->
+    <span class="tag">アニメ</span>
+    <span class="tag">中学の友人にダルがらみ(@Nautilus)</span>
+    <span class="tag">ゲーム(スマホゲームだとブルーアーカイブ、コンソールだとAPEX)</span>
+    <span class="tag">鉄道</span>
+  </div>
+</section>
+
+<!-- ===== スキル ===== -->
+<section id="skills">
+  <h2 class="reveal">スキル</h2>
+  <!-- ★ --lv の数字(%)でバーの長さが変わる -->
+  <div class="skill reveal" style="--lv: 5%"><p>文章を書く</p><div class="bar"><i></i></div></div>
+  <div class="skill reveal" style="--lv: 5%"><p>料理</p><div class="bar"><i></i></div></div>
+  <div class="skill reveal" style="--lv: 15%"><p>プログラミング</p><div class="bar"><i></i></div></div>
+  <div class="skill reveal" style="--lv: 15%"><p>ゲームの腕前</p><div class="bar"><i></i></div></div>
+  <div class="skill reveal" style="--lv: 205%"><p>nautilusとの友好度</p><div class="bar"><i></i></div></div>
+</section>
+<script> 
+  // ★ここにアカウントを足していく(1行が1アカウント)
+const accounts = [
+  { name: "アカウント名1", user: "ユーザー名1", img: "images/account1.jpg", note: "ひとこと" },
+  { name: "アカウント名2", user: "ユーザー名2", img: "images/account2.jpg", note: "ひとこと" },
+  { name: "アカウント名3", user: "ユーザー名3", img: "images/account3.jpg", note: "ひとこと" },
+];
+
+const list = document.getElementById("account-list");
+
+accounts.forEach((a) => {
+  const card = document.createElement("a");
+  card.className = "card";
+  card.href = "https://x.com/" + a.user;
+  card.target = "_blank";
+  card.rel = "noopener";
+
+  const thumb = document.createElement("div");
+  thumb.className = "thumb";
+  const img = document.createElement("img");
+  img.src = a.img;
+  img.alt = a.name + "のXアカウント";
+  thumb.appendChild(img);
+
+  const title = document.createElement("h3");
+  title.textContent = a.name;
+  const note = document.createElement("p");
+  note.textContent = a.note;
+
+  card.append(thumb, title, note);
+  list.appendChild(card);
+});
+</script>
+<!-- ===== 作品 ===== -->
+<section id="works">
+  <h2 class="reveal">作品</h2>
+  <div class="cards" id="account-list"></div>
+</section>
+<script>
+// ★ここにアカウントを足していく(1行が1アカウント)
+const accounts = [
+  { name: "wadooo", user: "ユーザー名1", img: "images/account1.jpg", note: "ひとこと" },
+  { name: "ヒカリ＿マニア", user: "ユーザー名2", img: "images/account2.jpg", note: "ひとこと" },
+  { name: "天神山オトギ, user: "ユーザー名3", img: "images/account3.jpg", note: "ひとこと" },
+  { name: "???, user: "ユーザー名4", img: "images/account4.jpg", note: "ひとこと" },
+  { name: "???2, user: "ユーザー名5", img: "images/account5.jpg", note: "ひとこと" },
+  { name: "真央ちゃん, user: "ユーザー名6", img: "images/account6.jpg", note: "ひとこと" },
+  { name: "伝説のノーチラス, user: "ユーザー名7", img: "images/account7.jpg", note: "ひとこと" },
+  { name: "月雪ミヤコ, user: "ユーザー名8", img: "images/account8.jpg", note: "ひとこと" },
+];
+
+const list = document.getElementById("account-list");
+
+accounts.forEach((a) => {
+  const card = document.createElement("a");
+  card.className = "card";
+  card.href = "https://x.com/" + a.user;
+  card.target = "_blank";
+  card.rel = "noopener";
+
+  const thumb = document.createElement("div");
+  thumb.className = "thumb";
+  const img = document.createElement("img");
+  img.src = a.img;
+  img.alt = a.name + "のXアカウント";
+  thumb.appendChild(img);
+
+  const title = document.createElement("h3");
+  title.textContent = a.name;
+  const note = document.createElement("p");
+  note.textContent = a.note;
+
+  card.append(thumb, title, note);
+  list.appendChild(card);
+});
+</script>
+
+<!-- ===== 勉強中 ===== -->
+<section id="learning">
+  <h2 class="reveal">勉強中</h2>
+  <ul class="timeline reveal">                    <!-- ★ -->
+    <li><time>10月</time>HTMLで文字を表示できた</li>
+    <li><time>10月</time>CSSで色とアニメーションをつけた</li>
+    <li><time>これから</time>JavaScriptで動きを増やす</li>
+  </ul>
+</section>
+
+<!-- ===== お知らせ・アップデート情報 ===== -->
+<section id="news">
+  <h2 class="reveal">お知らせ・アップデート情報</h2>
+  <ul class="timeline reveal">                    <!-- ★ -->
+    <li><time>10/27</time>ホームページを作り始めました</li>
+    <li><time>10/28</time>目次とダークモードを追加しました。プロフィールとXアカウントの追加をしました。</li>
+    <li><time>11/11</time>パソコン用とスマホ用それぞれのデザインを整えました。Xアカウントに飛べるための準備をしました。</li>
+    <li><time>12/03</time>最初にロード画面を挟むようにしました。<s>GitHubに直接保存できるように施工準備しました。</s></li>
+  </ul>
+</section>
+
+<!-- ===== Q&A ===== -->
+<section id="qa">
+  <h2 class="reveal">Q&amp;A</h2>
+  <div class="reveal">                            <!-- ★ <details> をコピーして増減 -->
+    <details><summary>休日は何をしていますか?</summary><p><s>散歩</s>やゲームをしています。</p></details>
+    <details><summary>好きな食べ物は?</summary><p>ネギトロ巻き！！それ以外も基本好き！！</p></details>
+    <details><summary>このサイトは何で作っていますか?</summary><p>HTML・CSS・JavaScriptで、自分で書いています。詳しくは後述します。</p></details>
+  </div>
+</section>
+
+<!-- ===== つながる ===== -->
+<section id="contact">
+  <h2 class="reveal">お問い合わせ</h2>
+  <div class="links reveal">                      <!-- ★ href にURLを入れる -->
+    <a href="yaffffo18@gmail.com">メール</a>
+  </div>
+</section>
+
+<section id="???">
+  <h2 class="reveal">???</h2>
+  <div class="links reveal">                      <!-- ★ href にURLを入れる -->
+    <details><summary>このサイトの真実を開く</summary>実はこのサイトは97％ほどをclaudeAIが作成しており、ヒカリは自分の情報を入力しているだけです。
+    <a href="old.html">最初に自力で頑張ったサイトへ飛ぶ</a></p></details>
+  </div>
+</section>
+
+<footer>&copy; 2026 ヒカリさんのヒカリさんによる自己紹介.Ver1.2</footer>
+
+<script>
+/* ---------- ★書き換える: 名前 と タイピングの言葉 ---------- */
+const NAME = "はじめまして";
+const PHRASES = ["ここは、わたしの自己紹介ページです。", "プログラミングを勉強中です。", "ゆっくり見ていってください。"];
+
+/* ---------- 名前を1文字ずつ弾ませる ---------- */
+const nameEl = document.getElementById("name");
+nameEl.textContent = "";
+[...NAME].forEach((ch, i) => {
+  const s = document.createElement("span");
+  s.className = "char"; s.textContent = ch; s.style.animationDelay = i * 0.1 + "s";
+  nameEl.appendChild(s);
+});
+
+/* ---------- タイピング風表示 ---------- */
+const typed = document.getElementById("typed");
+let p = 0, c = 0, del = false;
+function type() {
+  const t = PHRASES[p];
+  c += del ? -1 : 1;
+  typed.textContent = t.slice(0, c);
+  let wait = del ? 40 : 90;
+  if (!del && c === t.length) { del = true; wait = 1500; }
+  else if (del && c === 0) { del = false; p = (p + 1) % PHRASES.length; wait = 400; }
+  setTimeout(type, wait);
+}
+setTimeout(type, 1200);
+
+/* ---------- スクロールで現れる ---------- */
+const io = new IntersectionObserver((es) => {
+  es.forEach((e) => { if (e.isIntersecting) e.target.classList.add("show"); });
+}, { threshold: 0.2 });
+document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+/* ---------- 今見ている場所を目次で光らせる ---------- */
+const links = document.querySelectorAll("nav a");
+const spy = new IntersectionObserver((es) => {
+  es.forEach((e) => {
+    if (e.isIntersecting) {
+      links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id));
+    }
+  });
+}, { rootMargin: "-50% 0px -50% 0px" });   // 画面の真ん中に来たセクションを判定
+document.querySelectorAll("section").forEach((s) => spy.observe(s));
+
+/* ---------- ダーク/ライト切り替え(選んだ設定を覚える) ---------- */
+const root = document.documentElement;
+const btn = document.getElementById("theme-toggle");
+function setTheme(t) {
+  root.dataset.theme = t;
+  btn.textContent = t === "dark" ? "ライト" : "ダーク";
+  try { localStorage.setItem("theme", t); } catch (e) {}   // 保存できない環境でも動くように
+}
+let saved = null;
+try { saved = localStorage.getItem("theme"); } catch (e) {}
+setTheme(saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+btn.addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
+</script>
+<script>
+(() => {
+  const KEY = "loader-seen-v1";   // 「見た」という記録の名前
+  const root = document.documentElement;
+  const loader = document.getElementById("loader");
+  const fill = document.getElementById("ld-fill");
+  const percentEl = document.getElementById("ld-percent");
+
+  function ready() {
+    document.body.classList.add("ready");
+    document.dispatchEvent(new Event("loader-done"));   // 他の動きを始める合図(使わなくてもOK)
+  }
+
+  // 2回目以降、または部品が見つからない時は、何もしない
+  if (!loader || !fill || !percentEl || root.classList.contains("no-loader")) {
+    ready();
+    return;
+  }
+
+  // 途中の位置から始まらないよう、一番上に戻す
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  window.scrollTo(0, 0);
+
+  let shown = 0;
+  let pageLoaded = document.readyState === "complete";
+  window.addEventListener("load", () => { pageLoaded = true; });
+  setTimeout(() => { pageLoaded = true; }, 8000);   // 8秒たっても終わらなければ、先に進める
+
+  function finish() {
+    try { localStorage.setItem(KEY, "1"); } catch (e) {}   // 最後まで見たら「見た」と記録する
+    loader.classList.add("done");
+    root.classList.remove("loading");
+    ready();
+  }
+
+  function tick() {
+    const goal = pageLoaded ? 100 : 90;          // 読み込み中は90%で待つ
+    shown += (goal - shown) * 0.06 + 0.2;        // ゴールに近づくほどゆっくり
+    if (shown > goal) shown = goal;
+
+    fill.style.width = shown + "%";
+    percentEl.textContent = Math.floor(shown) + "%";
+
+    if (shown >= 100) {
+      setTimeout(finish, 400);                   // 100%を少し見せてから消す
+      return;
+    }
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+</script>
+<script>
+(() => {
+  const KEY = "consent-v1";   // 「同意した」という記録の名前
+  const root = document.documentElement;
+  const box = document.getElementById("consent");
+  const check = document.getElementById("consent-check");
+  const btn = document.getElementById("consent-btn");
+
+  // 同意済み、または部品が見つからない時は、何もしない
+  if (!box || !check || !btn || root.classList.contains("consented")) {
+    root.classList.remove("locked");
+    return;
+  }
+
+  // チェックを入れたら、ボタンを押せるようにする(外したら、また押せなくする)
+  check.addEventListener("change", () => { btn.disabled = !check.checked; });
+
+  btn.addEventListener("click", () => {
+    if (!check.checked) return;
+    try { localStorage.setItem(KEY, "1"); } catch (e) {}   // 同意したと記録する
+    box.classList.remove("show");                          // 同意画面を消す
+    root.classList.remove("locked");                       // スクロールできるようにする
+  });
+
+  function open() { box.classList.add("show"); }
+
+  // 読み込み画面が終わったら出す
+  if (document.body.classList.contains("ready")) open();
+  else document.addEventListener("loader-done", open, { once: true });
+})();
+</script>
+</body>
+</html>
